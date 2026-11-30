@@ -148,6 +148,18 @@ curl -H "Authorization: Bearer $ACCESS_TOKEN" \
   "https://reserva.bojanlab.com/api/resources/<resourceId>/reservations/<reservationId>"
 ```
 
+### Start time in the past
+
+A reservation cannot start in the past. `POST /api/resources/{resourceId}/reservations` and
+`POST /api/client-applications/reservations` reject a `startTime` that has already passed in the time zone
+of the location with `422` and the error code `error.reservation.start_in_past`. The message is localized
+with `Accept-Language`. For services measured in days, only a date before today is rejected, so booking
+for today still works after midnight. Offer only the slots returned by the slots endpoint to avoid this error.
+
+```json
+{ "message": "The reservation start time has already passed", "code": "error.reservation.start_in_past" }
+```
+
 Read [Authentication](authentication.md) next. If you are building a website for a business, the
 [booking widget](guides/widget.md) does all of this for you.
 

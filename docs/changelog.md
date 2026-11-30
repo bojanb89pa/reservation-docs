@@ -3,6 +3,18 @@
 Entries are newest first. A breaking change is marked **Breaking** at the top of its entry. During the
 preview there is no deprecation period.
 
+## 0.8.0 — 2026-11-29
+
+Reservations can no longer be created with a start time in the past. Request and response shapes are
+unchanged.
+
+- **Breaking**: `POST /api/resources/{resourceId}/reservations` and
+  `POST /api/client-applications/reservations` now reject a reservation whose `startTime` has already passed
+  in the time zone of the location. They return `422` with the error code `error.reservation.start_in_past`;
+  the message is localized with `Accept-Language`. For services measured in days, only a date before today
+  is rejected. The MCP tool `create_reservation` returns the same error code with `isError: true`. See
+  [Getting started](getting-started.md).
+
 ## 0.7.0 — 2026-11-28
 
 Messages can be sent to the Reserva team through a public contact endpoint. There are no breaking changes.
