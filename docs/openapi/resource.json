@@ -1875,7 +1875,7 @@
                 }
               }
             },
-            "description": "Client application is disabled, target location is outside its scope, the location's owner has not approved the client application (error code CLIENT_APPLICATION_LOCATION_CONSENT_NOT_APPROVED), or the duration is invalid"
+            "description": "Client application is disabled, target location is outside its scope, the location's owner has not approved the client application (error code CLIENT_APPLICATION_LOCATION_CONSENT_NOT_APPROVED), the duration is invalid, or the reservation start time has already passed in the location's time zone (error code error.reservation.start_in_past)"
           }
         },
         "security": [
@@ -2252,6 +2252,16 @@
               }
             },
             "description": "Slot is taken by an overlapping reservation (error code RESERVATION_SLOT_TAKEN)"
+          },
+          "422": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationResponse"
+                }
+              }
+            },
+            "description": "Reservation start time has already passed in the location's time zone (error code error.reservation.start_in_past)"
           }
         },
         "summary": "Book a reservation for a resource",
