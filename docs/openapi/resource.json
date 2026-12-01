@@ -799,6 +799,18 @@
               "null"
             ]
           },
+          "clientNotifiedStatus": {
+            "enum": [
+              "PENDING_APPROVAL",
+              "CONFIRMED",
+              "REJECTED",
+              "CANCELLED"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "clientRequestId": {
             "type": [
               "string",
