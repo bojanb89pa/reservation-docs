@@ -621,11 +621,11 @@
         },
         "type": "object"
       },
-      "PageResponseResource": {
+      "PageResponseResourceResponse": {
         "properties": {
           "content": {
             "items": {
-              "$ref": "#/components/schemas/Resource"
+              "$ref": "#/components/schemas/ResourceResponse"
             },
             "type": "array"
           },
@@ -1085,6 +1085,39 @@
               "string",
               "null"
             ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "notificationEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "enum": [
+              "EMPLOYEE",
+              "ROOM",
+              "APARTMENT",
+              "TABLE",
+              "COURT",
+              "VEHICLE"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ResourceResponse": {
+        "properties": {
+          "businessId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -1700,7 +1733,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponseResource"
+                  "$ref": "#/components/schemas/PageResponseResourceResponse"
                 }
               }
             },
