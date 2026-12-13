@@ -876,6 +876,24 @@
             "format": "uuid",
             "type": "string"
           },
+          "resourceNotifiedEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resourceNotifiedStatus": {
+            "enum": [
+              "PENDING_APPROVAL",
+              "CONFIRMED",
+              "REJECTED",
+              "CANCELLED"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "service": {
             "oneOf": [
               {
