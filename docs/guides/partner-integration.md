@@ -252,6 +252,7 @@ A partner can also book from its own code. Exchange the identity token as descri
 | `GET /api/client-applications/reservations` | `reservation:read:own` | List the reservations your application made for that user. |
 | `GET /api/client-applications/reservations/{id}` | `reservation:read:own` | Read one of them. |
 | `POST /api/client-applications/reservations/{id}/cancel` | `reservation:cancel:own` | Cancel one of them. |
+| `GET /api/client-applications/reservations/{id}/calendar.ics` | `reservation:read:own` | Download one of them as a calendar file. |
 
 Find free times first with the public endpoints from [Getting started](../getting-started.md): locations,
 services, resources and `GET /api/resources/{resourceId}/slots`. Times are local times of the business
@@ -291,6 +292,32 @@ The response is `200` with the updated reservation, in the same shape as
 | `422` | The cancellation policy of the business does not allow cancelling from the current status (`RESERVATION_CANCELLATION_NOT_ALLOWED`). |
 
 The booking widget has no cancel button yet.
+
+### Downloading a calendar file
+
+`GET /api/client-applications/reservations/{id}/calendar.ics` returns a reservation that your application made
+for the token's user as an `.ics` file. The token needs the scope `reservation:read:own`. There is no request
+body.
+
+```bash
+curl -OJ "https://reserva.bojanlab.com/api/client-applications/reservations/<reservation id>/calendar.ics" \
+  -H "Authorization: Bearer <access token>" \
+  -H "Accept-Language: en"
+```
+
+The response is `200` with `Content-Type: text/calendar;charset=UTF-8` and
+`Content-Disposition: attachment; filename="reservation-<reservation id>.ics"`. A `CONFIRMED` reservation gives
+a file with `METHOD:REQUEST`. A reservation that was cancelled after it was confirmed gives `METHOD:CANCEL`.
+
+| Status | Meaning |
+| --- | --- |
+| `401` | The token is missing or invalid. |
+| `403` | The token is of the wrong kind, or it does not have the scope `reservation:read:own`. |
+| `404` | The reservation does not exist, or it is not the user's (`error.reservation.not_found`). |
+| `409` | There is no calendar file for the current status (`error.reservation.calendar_not_available`). |
+
+Error bodies are JSON with `message` and `code`. The file format and the `Accept-Language` rules are the same
+as for Reserva users, see [Getting started](../getting-started.md#download-a-calendar-file).
 
 ## 6. Terms of use
 

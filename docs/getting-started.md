@@ -132,12 +132,12 @@ the business location, without a time zone offset.
 
 ## Book, list and cancel: you need a token
 
-Creating, reading and cancelling reservations is done for a user, so these calls need an access token:
+Creating, reading, downloading and cancelling reservations is done for a user, so these calls need an access token:
 
 | Who books | Endpoints | How to get a token |
 | --- | --- | --- |
-| A signed-in Reserva user | `POST /api/resources/{resourceId}/reservations`, `GET /api/reservations`, `POST /api/resources/{resourceId}/reservations/{id}/cancel` | Authorization code flow |
-| A partner application, for its own user | `POST /api/client-applications/reservations`, `GET /api/client-applications/reservations` | Token exchange |
+| A signed-in Reserva user | `POST /api/resources/{resourceId}/reservations`, `GET /api/reservations`, `GET /api/reservations/{id}/calendar.ics`, `POST /api/resources/{resourceId}/reservations/{id}/cancel` | Authorization code flow |
+| A partner application, for its own user | `POST /api/client-applications/reservations`, `GET /api/client-applications/reservations`, `GET /api/client-applications/reservations/{id}/calendar.ics` | Token exchange |
 
 To read one reservation, call `GET /api/resources/{resourceId}/reservations/{id}` with an access token. It
 returns the reservation with its `startTime`, `endTime`, `resourceId` and `serviceId`; without a valid token
@@ -147,6 +147,51 @@ it answers `401`.
 curl -H "Authorization: Bearer $ACCESS_TOKEN" \
   "https://reserva.bojanlab.com/api/resources/<resourceId>/reservations/<reservationId>"
 ```
+
+### Download a calendar file
+
+A signed-in Reserva user can download one of their own reservations as an `.ics` file with
+`GET /api/reservations/{id}/calendar.ics` and add it to a calendar application. The request has no body and
+needs an access token, so a plain link to the URL does not work.
+
+```bash
+curl -OJ -H "Authorization: Bearer $ACCESS_TOKEN" -H "Accept-Language: en" \
+  "https://reserva.bojanlab.com/api/reservations/<reservationId>/calendar.ics"
+```
+
+The response is `200` with these headers:
+
+```http
+Content-Type: text/calendar;charset=UTF-8
+Content-Disposition: attachment; filename="reservation-<reservationId>.ics"
+```
+
+The body is UTF-8 text with CRLF line endings. `Accept-Language` sets the language of the description: only
+the primary language code is used (`en-GB` counts as `en`), and a missing or invalid header gives English.
+
+The reservation status decides what you get:
+
+| Reservation | Result |
+| --- | --- |
+| `CONFIRMED` | A file with `METHOD:REQUEST`, which describes the event. |
+| `CANCELLED` after it was confirmed | A file with `METHOD:CANCEL`, which cancels the event. |
+| Any other, including cancelled without ever being confirmed | `409` with the error code `error.reservation.calendar_not_available`. |
+
+The reservation response does not tell whether a cancelled reservation was confirmed before, so be ready for
+`409` on a `CANCELLED` reservation.
+
+| Status | Meaning |
+| --- | --- |
+| `401` | The token is missing or invalid. |
+| `403` | The token is of the wrong kind for this endpoint. |
+| `404` | The reservation does not exist or is not yours (`error.reservation.not_found`). |
+| `409` | There is no calendar file for the current status (`error.reservation.calendar_not_available`). |
+
+Error bodies are JSON with `message` (localized with `Accept-Language`) and `code` (which can be `null`), even
+when the request sends `Accept: text/calendar`. Check the status before you use the body as a calendar file.
+
+Partner applications use their own endpoint, see
+[Partner integration](guides/partner-integration.md#downloading-a-calendar-file).
 
 ### Start time in the past
 

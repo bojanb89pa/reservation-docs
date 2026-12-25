@@ -3,6 +3,19 @@
 Entries are newest first. A breaking change is marked **Breaking** at the top of its entry. During the
 preview there is no deprecation period.
 
+## 0.9.0 — 2026-12-26
+
+A reservation can be downloaded as an `.ics` calendar file. There are no breaking changes.
+
+- New: `GET /api/reservations/{id}/calendar.ics` returns a signed-in Reserva user's own reservation as a
+  calendar file. See [Getting started](getting-started.md#download-a-calendar-file).
+- New: `GET /api/client-applications/reservations/{id}/calendar.ics` does the same for a reservation that a
+  partner application made for the token's user. It needs the scope `reservation:read:own`. See
+  [Partner integration](guides/partner-integration.md#downloading-a-calendar-file).
+- A `CONFIRMED` reservation gives `METHOD:REQUEST`, and one cancelled after confirmation gives
+  `METHOD:CANCEL`. Other reservations return `409` with the new error code
+  `error.reservation.calendar_not_available`.
+
 ## 0.8.0 — 2026-11-29
 
 Reservations can no longer be created with a start time in the past. Request and response shapes are
