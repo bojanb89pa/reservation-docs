@@ -927,6 +927,9 @@
               "string",
               "null"
             ]
+          },
+          "wasConfirmed": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -2004,6 +2007,99 @@
         ]
       }
     },
+    "/client-applications/reservations/{id}/calendar.ics": {
+      "get": {
+        "description": "Returns an .ics file for the reservation. A confirmed reservation yields METHOD:REQUEST, a cancelled one that was confirmed yields METHOD:CANCEL. Other reservations have no calendar. The event description follows the Accept-Language header (default en).",
+        "operationId": "downloadPartnerReservationCalendar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "iCalendar (.ics) file, sent as an attachment"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Token lacks the reservation:read:own scope"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Reservation not found or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "No calendar for the reservation's current state (error code error.reservation.calendar_not_available)"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "reservation:read:own"
+            ]
+          }
+        ],
+        "summary": "Download the calendar file of a reservation made for the calling user (scope reservation:read:own)",
+        "tags": [
+          "Client Applications"
+        ]
+      }
+    },
     "/client-applications/reservations/{id}/cancel": {
       "post": {
         "description": "Cancels one reservation made by the calling client application for the token's user and returns the updated reservation. Whether cancellation is allowed from the reservation's current status is decided by the cancellation policy of the business that owns the reservation.",
@@ -2245,6 +2341,92 @@
           }
         },
         "summary": "Get reservations visible to the signed-in Reserva user, based on their roles",
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/reservations/{id}/calendar.ics": {
+      "get": {
+        "description": "Returns an .ics file for the reservation. A confirmed reservation yields METHOD:REQUEST, a cancelled one that was confirmed yields METHOD:CANCEL. Other reservations have no calendar. The event description follows the Accept-Language header (default en).",
+        "operationId": "downloadReservationCalendar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "iCalendar (.ics) file, sent as an attachment"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The token does not belong to a Reserva user"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Reservation not found or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "No calendar for the reservation's current state (error code error.reservation.calendar_not_available)"
+          }
+        },
+        "summary": "Download the calendar file of one of the signed-in Reserva user's reservations",
         "tags": [
           "Reservations"
         ]
